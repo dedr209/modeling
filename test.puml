@@ -1,0 +1,16 @@
+@startuml
+class TestRunner {
+  - framework: String = "Playwright"
+  - environment: String
+  + executeTest(testId: String): Boolean
+  + generateReport(): void
+}
+
+class TestCase {
+  - jiraTicketId: String
+  - expectedResult: String
+  + verifyLocatorVisibility(): void
+}
+
+TestRunner "1" -- "0..*" TestCase : executes >
+@enduml
