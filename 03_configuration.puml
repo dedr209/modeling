@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam roundcorner 0
+skinparam nodesep 40
+skinparam ranksep 60
+
+skinparam usecase {
+    BackgroundColor #F5F5F5
+    BorderColor #777777
+    FontColor black
+}
+
+skinparam rectangle {
+    BackgroundColor white
+    BorderColor black
+    FontStyle bold
+}
+
+skinparam actor {
+    BackgroundColor white
+    BorderColor #777777
+    FontColor black
+}
+
+actor "Керівник команди" as Lead
+actor "Адміністратор" as Admin
+
+rectangle "Вебсервіс аналізу flaky-тестів\nНалаштування" {
+
+    usecase "UC09. Налаштувати\nпроєкт та інтеграції" as UC09
+}
+
+Lead -right- UC09
+Admin -right- UC09
+
+
+@enduml

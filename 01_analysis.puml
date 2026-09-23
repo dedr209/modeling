@@ -1,0 +1,77 @@
+@startuml
+left to right direction
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam roundcorner 0
+skinparam nodesep 40
+skinparam ranksep 60
+
+skinparam usecase {
+    BackgroundColor #F5F5F5
+    BorderColor #777777
+    FontColor black
+}
+
+skinparam rectangle {
+    BackgroundColor white
+    BorderColor black
+    FontStyle bold
+}
+
+skinparam actor {
+    BackgroundColor white
+    BorderColor #777777
+    FontColor black
+}
+
+actor "QA-інженер" as QA
+actor "Розробник" as Developer
+actor "Керівник команди" as Lead
+actor "Модератор результатів" as Moderator
+
+rectangle "Вебсервіс аналізу flaky-тестів\nВиявлення та аналіз" {
+
+    usecase "UC01. Виявити потенційно\nнестабільні тести" as UC01
+
+    usecase "UC02. Переглянути\nрезультати аналізу" as UC02
+
+    usecase "UC03. Підтвердити або відхилити\nкласифікацію тесту" as UC03
+
+    usecase "UC04. Надіслати сповіщення\nпро нестабільні тести" as UC04
+
+    ' Умовні розширення
+    UC03 ..> UC02 : <<extend>>
+    UC04 ..> UC01 : <<extend>>
+
+    ' Допоміжні невидимі зв’язки для компонування
+    UC01 -[hidden]down-> UC04
+    UC04 -[hidden]down-> UC02
+    UC02 -[hidden]down-> UC03
+}
+
+actor "Платформа репозиторіїв\nGitHub / GitLab API" as VCS
+actor "Сервіс сповіщень\nEmail / Slack / Telegram" as Notifications
+
+QA -right- UC01
+QA -right- UC02
+QA -right- UC03
+
+Developer -right- UC02
+Lead -right- UC02
+
+Moderator -right- UC02
+Moderator -right- UC03
+
+UC01 -right- VCS
+UC04 -right- Notifications
+
+legend bottom
+  Умови розширення:
+  UC03 → UC02: користувач обрав уточнення та має відповідні права.
+  UC04 → UC01: сповіщення ввімкнені та виконано правило надсилання.
+endlegend
+
+@enduml
