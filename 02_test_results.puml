@@ -1,0 +1,63 @@
+@startuml
+left to right direction
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 13
+skinparam roundcorner 0
+skinparam nodesep 35
+skinparam ranksep 60
+
+skinparam usecase {
+    BackgroundColor #F5F5F5
+    BorderColor #777777
+    FontColor black
+}
+
+skinparam rectangle {
+    BackgroundColor white
+    BorderColor black
+    FontStyle bold
+}
+
+skinparam actor {
+    BackgroundColor white
+    BorderColor #777777
+    FontColor black
+}
+
+actor "CI/CD-платформа" as CI
+actor "QA-інженер" as QA
+
+rectangle "Вебсервіс аналізу flaky-тестів\nОтримання результатів" {
+
+    usecase "UC06. Передати результати\nавтоматично з CI/CD" as UC06
+
+    usecase "UC07. Завантажити\nрезультати вручну" as UC07
+
+    usecase "UC05. Передати результати\nтестування на аналіз" as UC05
+
+    usecase "UC08. Перевірити та зберегти\nрезультати тестування" as UC08
+
+    ' Розташування альтернативних способів
+    UC06 -[hidden]down-> UC07
+
+    ' Генералізація: від спеціалізації до загального сценарію
+    UC06 -|> UC05
+    UC07 -|> UC05
+
+    ' Обов’язкова частина приймання результатів
+    UC05 ..> UC08 : <<include>>
+}
+
+CI -right- UC06
+QA -right- UC07
+
+legend bottom
+  UC06 та UC07 — два різновиди UC05.
+  Обидва успадковують обов’язковий крок UC08.
+  Некоректні дані відхиляються з повідомленням про помилку.
+endlegend
+
+@enduml

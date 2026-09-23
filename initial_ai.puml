@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "QA-інженер" as QA
+actor "Розробник" as Developer
+actor "Керівник команди" as Lead
+actor "Адміністратор" as Admin
+actor "Модератор результатів" as Moderator
+
+actor "CI/CD-платформа\n(зовнішня система)" as CI
+actor "Платформа репозиторіїв\n(зовнішня система)" as VCS
+actor "Сервіс сповіщень\n(зовнішня система)" as Notifications
+
+rectangle "Вебсервіс аналізу flaky-тестів" {
+    usecase "UC01. Імпортувати\nзвіт тестування" as UC01
+    usecase "UC02. Завантажити\nзвіт вручну" as UC02
+    usecase "UC03. Передати\nзвіт через API" as UC03
+    usecase "UC04. Перевірити\nта зберегти звіт" as UC04
+    usecase "UC05. Проаналізувати\nстабільність тестів" as UC05
+    usecase "UC06. Переглянути\nрезультати аналізу" as UC06
+    usecase "UC07. Уточнити\nкласифікацію тесту" as UC07
+    usecase "UC08. Надіслати\nсповіщення" as UC08
+    usecase "UC09. Налаштувати\nпроєкт та інтеграції" as UC09
+    usecase "UC10. Керувати користувачами\nта правами доступу" as UC10
+
+    ' Генералізація: від спеціалізованого до загального
+    UC02 -|> UC01
+    UC03 -|> UC01
+
+    ' Обов'язкові кроки успішного імпорту
+    UC01 ..> UC04 : <<include>>
+    UC01 ..> UC05 : <<include>>
+
+    ' Умовні розширення
+    UC07 ..> UC06 : <<extend>>\n[користувач обрав уточнення\nі має відповідні права]
+    UC08 ..> UC05 : <<extend>>\n[сповіщення ввімкнені\nта умова виконана]
+}
+
+QA -- UC02
+QA -- UC06
+QA -- UC07
+
+Developer -- UC06
+
+Lead -- UC06
+Lead -- UC09
+
+Admin -- UC09
+Admin -- UC10
+
+Moderator -- UC06
+Moderator -- UC07
+
+CI -- UC03
+VCS -- UC05 : метадані комітів
+Notifications -- UC08
+
+@enduml
