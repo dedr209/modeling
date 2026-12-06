@@ -1,0 +1,161 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam nodesep 45
+skinparam ranksep 55
+
+abstract class User {
+  # userId: String
+  # fullName: String
+  # email: String
+  # role: String
+  + authenticate(): boolean
+  + viewAnalysisResults(projectId: String): List<AnalysisResult>
+}
+
+class QAEngineer {
+  - specialization: String
+  - accessLevel: String
+  - activeProjectsCount: int
+  + triggerAnalysis(project: Project, commitHash: String): List<AnalysisResult>
+  + uploadJUnitReport(filePath: String, project: Project): TestRun
+}
+
+class Administrator {
+  - adminLevel: String
+  - integrationToken: String
+  - lastConfigUpdate: Date
+  + configureIntegration(project: Project, repoUrl: String): void
+  + manageNotificationRule(project: Project, rule: NotificationRule): void
+}
+
+class Moderator {
+  - moderationScope: String
+  - resolvedDisputesCount: int
+  - lastReviewDate: Date
+  + reviewClassification(result: AnalysisResult): ExpertReview
+  + resolveDispute(review: ExpertReview, comment: String): void
+}
+
+interface Validatable {
+  + validate(): boolean
+  + getValidationErrors(): List<String>
+}
+
+enum ClassificationStatus {
+  POTENTIALLY_FLAKY
+  STABLE
+  INSUFFICIENT_DATA
+}
+
+class Project {
+  - projectId: String
+  - name: String
+  - repositoryUrl: String
+  - flakinessThreshold: double
+  + addTestCase(testCase: TestCase): void
+  + updateAnalysisSettings(threshold: double): void
+}
+
+class TestCase {
+  - testId: String
+  - fullName: String
+  - filePath: String
+  + getExecutionHistory(commitHash: String): List<TestExecution>
+  + markAsArchived(): void
+}
+
+class TestRun {
+  - runId: String
+  - commitHash: String
+  - environmentParams: String
+  - source: String
+  - executedAt: Date
+  + validate(): boolean
+  + getValidationErrors(): List<String>
+  + addExecution(execution: TestExecution): void
+}
+
+class TestExecution {
+  - executionId: String
+  - status: String
+  - durationMs: long
+  - failureStackTrace: String
+  + isPassed(): boolean
+  + getFailureLog(): String
+}
+
+class AnalysisResult {
+  - analysisId: String
+  - commitHash: String
+  - observationsCount: int
+  - /failureRate: double
+  - status: ClassificationStatus
+  + calculateMetrics(executions: List<TestExecution>): void
+  + exceedsThreshold(threshold: double): boolean
+}
+
+class ExpertReview {
+  - reviewId: String
+  - decision: String
+  - justification: String
+  - isFalsePositive: boolean
+  - createdAt: Date
+  + validate(): boolean
+  + getValidationErrors(): List<String>
+  + recordDecision(decision: String, justification: String): void
+}
+
+class NotificationRule {
+  - ruleId: String
+  - name: String
+  - triggerThreshold: double
+  - isEnabled: boolean
+  + evaluate(result: AnalysisResult): boolean
+  + toggleStatus(): void
+}
+
+class Notification {
+  - notificationId: String
+  - channel: String
+  - messageBody: String
+  - deliveryStatus: String
+  + send(): boolean
+  + retryDelivery(): boolean
+}
+
+' --- 1. Generalization (Узагальнення / Спадкування) ---
+User <|-- QAEngineer
+User <|-- Administrator
+User <|-- Moderator
+
+' --- 2. Realization (Реалізація інтерфейсу) ---
+TestRun ..|> Validatable
+ExpertReview ..|> Validatable
+
+' --- 3. Composition (Композиція) ---
+Project "1" *-- "0..*" TestCase : owns
+TestRun "1" *-- "1..*" TestExecution : consists of
+
+' --- 4. Aggregation (Агрегація) ---
+Project "0..*" o-- "0..*" NotificationRule : applies
+
+' --- 5. Association (Асоціації з множинністю) ---
+Administrator "1" -- "1..*" Project : configures >
+QAEngineer "1" -- "0..*" TestRun : uploads manually >
+QAEngineer "1" -- "0..*" AnalysisResult : initiates >
+QAEngineer "1" -- "0..*" ExpertReview : submits >
+Moderator "1" -- "0..*" ExpertReview : reviews >
+Project "1" -- "0..*" TestRun : accumulates >
+TestExecution "0..*" -- "1" TestCase : records >
+AnalysisResult "0..*" -- "1" TestCase : evaluates >
+AnalysisResult "1" -- "0..1" ExpertReview : clarified by >
+NotificationRule "1" -- "0..*" Notification : triggers >
+AnalysisResult "1" -- "0..*" Notification : generates >
+
+' --- Dependency (Залежність від enum) ---
+AnalysisResult ..> ClassificationStatus : uses
+@enduml
