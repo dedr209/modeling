@@ -13,7 +13,7 @@ abstract class User {
   # email: String
   # role: String
   + authenticate(): boolean
-  + viewAnalysisResults(projectId: String): List<AnalysisResult>
+  + viewAnalysisResults(project: Project): List<AnalysisResult>
 }
 
 class QAEngineer {
@@ -28,6 +28,12 @@ class Administrator {
   - adminLevel: String
   - integrationToken: String
   - lastConfigUpdate: Date
+  + configureIntegration(project: Project, repoUrl: String): void
+  + manageNotificationRule(project: Project, rule: NotificationRule): void
+}
+
+class TeamLead {
+  - teamScope: String
   + configureIntegration(project: Project, repoUrl: String): void
   + manageNotificationRule(project: Project, rule: NotificationRule): void
 }
@@ -130,6 +136,7 @@ class Notification {
 ' --- 1. Generalization (Узагальнення / Спадкування) ---
 User <|-- QAEngineer
 User <|-- Administrator
+User <|-- TeamLead
 User <|-- Moderator
 
 ' --- 2. Realization (Реалізація інтерфейсу) ---
@@ -144,11 +151,11 @@ TestRun "1" *-- "1..*" TestExecution : consists of
 Project "0..*" o-- "0..*" NotificationRule : applies
 
 ' --- 5. Association (Асоціації з множинністю) ---
-Administrator "1" -- "1..*" Project : configures >
-QAEngineer "1" -- "0..*" TestRun : uploads manually >
+Administrator "0..*" -- "0..*" Project : configures >
+TeamLead "0..*" -- "0..*" Project : configures >
+QAEngineer "0..1" -- "0..*" TestRun : uploads manually >
 QAEngineer "1" -- "0..*" AnalysisResult : initiates >
-QAEngineer "1" -- "0..*" ExpertReview : submits >
-Moderator "1" -- "0..*" ExpertReview : reviews >
+User "1" -- "0..*" ExpertReview : authors (QAEngineer or Moderator) >
 Project "1" -- "0..*" TestRun : accumulates >
 TestExecution "0..*" -- "1" TestCase : records >
 AnalysisResult "0..*" -- "1" TestCase : evaluates >
@@ -158,4 +165,5 @@ AnalysisResult "1" -- "0..*" Notification : generates >
 
 ' --- Dependency (Залежність від enum) ---
 AnalysisResult ..> ClassificationStatus : uses
+AnalysisResult ..> TestExecution : analyzes
 @enduml
