@@ -38,5 +38,11 @@ rectangle "Вебсервіс аналізу flaky-тестів\nНалашту�
 Lead -right- UC09
 Admin -right- UC09
 
+legend bottom
+  Налаштування охоплює:
+  • підключення CI/CD та репозиторію;
+  • параметри аналізу;
+  • правила сповіщень.
+endlegend
 
 @enduml
